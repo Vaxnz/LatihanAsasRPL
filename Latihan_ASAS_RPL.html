@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kuis HTML & CSS - 50 Soal</title>
+  <style>
+    :root{--bg:#f4f6fb;--card:#fff;--accent:#2563eb}
+    *{box-sizing:border-box}
+    body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:var(--bg); margin:0; padding:24px}
+    .container{max-width:980px;margin:0 auto}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:6px 0 0;color:#374151}
+    .quiz{display:grid;grid-template-columns:1fr;gap:12px}
+    .card{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+    .qnum{font-weight:600;color:#0f172a}
+    label{display:block;margin:6px 0;cursor:pointer}
+    input[type="radio"]{margin-right:8px}
+    .controls{display:flex;gap:12px;align-items:center;margin-top:14px}
+    button{background:var(--accent);color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer}
+    button.secondary{background:#e5e7eb;color:#111}
+    #result{margin-top:14px;font-weight:700}
+    .wrong-list{margin-top:12px}
+    .small{font-size:13px;color:#374151}
+    footer{margin-top:24px;color:#6b7280;font-size:13px}
+    @media (min-width:700px){.quiz{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Kuis HTML & CSS — 50 Soal</h1>
+        <p class="lead">Setiap soal bernilai 2 poin. Klik <strong>Submit</strong> untuk melihat nilai dan hanya jawaban yang salah.</p>
+      </div>
+      <div class="small">Total: 50 soal • 100 poin</div>
+    </header>
+
+    <form id="quizForm" class="quiz" onsubmit="return false;">
+      <div id="questions"></div>
+
+      <div class="card controls">
+        <button type="button" id="submitBtn" onclick="submitQuiz()">Submit</button>
+        <button type="button" class="secondary" onclick="resetQuiz()">Reset</button>
+        <div id="result" style="margin-left:auto"></div>
+      </div>
+
+      <div id="wrongAnswers" class="card" style="display:none"></div>
+    </form>
+
+    <footer>Generated from your lesson notes. Hanya jawaban yang salah ditampilkan setelah submit.</footer>
+  </div>
+
+  <script>
+    // Data soal (50 soal) — setiap soal: text, options array, correct answer index (0-based)
+    const questions = [
+      {q: "Selector ID ditandai dengan simbol…", a:["*","#",".","@","%"], c:1},
+      {q: "Tag apa yang digunakan untuk membuat baris dalam tabel?", a:['<td>','<tr>','<th>','<row>','<tb>'], c:1},
+      {q: "Property CSS untuk memberi warna latar belakang adalah…", a:['background-color','back-color','bg','theme-color','layer-color'], c:0},
+      {q: "Tag apa yang digunakan untuk membuat daftar tidak berurutan?", a:['<ol>','<ul>','<li>','<list>','<ulist>'], c:1},
+      {q: "Atribut wajib pada tag img adalah…", a:['width','height','alt','src','id'], c:3},
+      {q: "Selector class ditandai dengan simbol…", a:['#','@','&','.','*'], c:3},
+      {q: "Elemen untuk membuat input teks adalah…", a:['<textbox>','<input type="text">','<input-text>','<textinput>','<field>'], c:1},
+      {q: "Tag th secara default menghasilkan teks yang…", a:['rata kiri','rata kanan','tebal dan rata tengah','berwarna biru','miring'], c:2},
+      {q: "Property CSS untuk mengatur ukuran font adalah…", a:['font-size','text-size','size','font-style','word-size'], c:0},
+      {q: "Atribut form yang menentukan ke mana data dikirim adalah…", a:['id','name','action','method','target'], c:2},
+      {q: "Tag untuk membuat area teks besar adalah…", a:['<input type="bigtext">','<area>','<textbox>','<textarea>','<textblock>'], c:3},
+      {q: "Tag untuk menampilkan gambar adalah…", a:['<picture>','<image>','<img>','<src>','<media>'], c:2},
+      {q: "File eksternal CSS menggunakan ekstensi…", a:['.html','.js','.css','.txt','.php'], c:2},
+      {q: "Selector universal ditandai dengan…", a:['#','*','.','all','@'], c:1},
+      {q: "Tag untuk memulai tabel adalah…", a:['<tab>','<table>','<tabel>','<tbody>','<tb>'], c:1},
+      {q: "Atribut pada img untuk teks alternatif adalah…", a:['text','info','tooltip','alt','msg'], c:3},
+      {q: "Input untuk memilih satu opsi dari beberapa pilihan…", a:['checkbox','file','text','radio','button'], c:3},
+      {q: "Tag untuk membuat sel data adalah…", a:['<tr>','<tc>','<td>','<th>','<ts>'], c:2},
+      {q: "Selector untuk memberi style pada class \"box\" adalah…", a:['#box','.box','*box','box','@box'], c:1},
+      {q: "Method yang mengirimkan data melalui URL adalah…", a:['POST','SEND','ACTION','LINK','GET'], c:4},
+      {q: "Tag untuk membuat daftar berurutan adalah…", a:['<ul>','<ol>','<li>','<number>','<ordered>'], c:1},
+      {q: "Property CSS untuk warna teks adalah…", a:['background-color','text-style','color','font-weight','text-color'], c:2},
+      {q: "Tag untuk membuat form adalah…", a:['<input>','<form>','<label>','<fieldset>','<textarea>'], c:1},
+      {q: "Input untuk memilih lebih dari satu pilihan adalah…", a:['<input type="radio">','<input type="checkbox">','<input type="option">','<input type="multi">','<input type="choose">'], c:1},
+      {q: "Tag td berfungsi untuk membuat…", a:['sel judul','baris tabel','sel data','header tabel','footer tabel'], c:2},
+      {q: "Selector untuk elemen id \"header\" adalah…", a:['header','.header','#header','*header','@header'], c:2},
+      {q: "Tag untuk menghubungkan CSS eksternal adalah…", a:['<style src="">','<css link="">','<script href="">','<link rel="stylesheet" href="">','<file css="">'], c:3},
+      {q: "Atribut untuk memberi nama pada input adalah…", a:['class','id','name','value','label'], c:2},
+      {q: "Atribut untuk mengatur lebar gambar adalah…", a:['width','size','scale','length','enlarge'], c:0},
+      {q: "Property dan value CSS dipisahkan oleh…", a:['titik','koma','titik koma','titik dua','pagar'], c:3},
+      {q: "Cara menulis internal CSS adalah dengan tag…", a:['<style-css>','<css>','<style>','<internal>','<head>'], c:2},
+      {q: "Tag yang menaungi tr, td, dan th adalah…", a:['<caption>','<body>','<section>','<table>','<colgroup>'], c:3},
+      {q: "Property untuk mengatur jarak dalam elemen adalah…", a:['margin','padding','gap','spacing','inner-space'], c:1},
+      {q: "Atribut form untuk menentukan cara pengiriman data adalah…", a:['send','submit','transport','method','route'], c:3},
+      {q: "Elemen tabel untuk menampilkan judul kolom adalah…", a:['<td>','<tr>','<th>','<caption>','<col>'], c:2},
+      {q: "Property CSS adalah…", a:['nilai style','nama aturan yang ingin diubah','tag HTML','folder penyimpanan','file eksternal'], c:1},
+      {q: "Tag untuk item pada list adalah…", a:['<item>','<il>','<li>','<list-item>','<point>'], c:2},
+      {q: "Atribut type=\"A\" pada ol menghasilkan penomoran…", a:['angka','huruf kecil','huruf kapital','romawi kecil','simbol'], c:2},
+      {q: "Untuk membuat empat kolom dalam satu baris dibutuhkan…", a:['1 <td>','4 <tr>','4 <td> dalam 1 <tr>','4 <table>','1 <th>'], c:2},
+      {q: "Internal CSS biasanya ditulis di dalam…", a:['<body>','<style>','<script>','<head>','<title>'], c:3},
+      {q: "Tag tr berfungsi untuk membuat…", a:['kolom baru','baris baru','sel judul','sel data','tabel baru'], c:1},
+      {q: "Selector untuk memberi style pada semua elemen p adalah…", a:['#p','.p','*p','p','<p>'], c:3},
+      {q: "Value CSS adalah…", a:['elemen HTML','nilai dari property','script','tag','id'], c:1},
+      {q: "Tag HTML untuk bullet list circle adalah…", a:['<ul type="circle">','<ul type="round">','<ol type="circle">','<ul style="circle">','<circlelist>'], c:0},
+      {q: "Property CSS ditutup dengan…", a:['}',' ]',')','>','"'], c:0},
+      {q: "Aturan CSS ditulis di dalam…", a:['[]','()','{}','<>','" "'], c:2},
+      {q: "Input untuk tombol kirim data adalah…", a:['<input type="send">','<button type="push">','<input type="submit">','<submit>','<button-submit>'], c:2},
+      {q: "Selector dalam CSS digunakan untuk…", a:['memberi warna gambar','memilih elemen HTML','membuat elemen','menghapus style','menjalankan script'], c:1},
+      {q: "Tag untuk sel header adalah…", a:['<td>','<tr>','<th>','<thead>','<head>'], c:2},
+      {q: "Property CSS untuk mengubah jarak luar elemen adalah…", a:['padding','margin','gap','outer-space','spacing'], c:1}
+    ];
+
+    // render questions
+    const qContainer = document.getElementById('questions');
+    let out = '';
+    questions.forEach((item, i) => {
+      out += `<div class="card"><div class="qnum">${i+1}. ${item.q}</div>`;
+      item.a.forEach((opt, j) => {
+        // escape HTML for options that contain tags
+        const safeOpt = opt.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        out += `<label><input type="radio" name="q${i}" value="${j}"> ${safeOpt}</label>`;
+      });
+      out += '</div>';
+    });
+    qContainer.innerHTML = out;
+
+    function submitQuiz(){
+      let score = 0;
+      const wrong = [];
+      questions.forEach((item, i) => {
+        const sel = document.querySelector(`input[name="q${i}"]:checked`);
+        if(sel){
+          const user = parseInt(sel.value, 10);
+          if(user === item.c){ score += 2; }
+          else {
+            wrong.push({num: i+1, q: item.q, your: item.a[user], correct: item.a[item.c]});
+          }
+        } else {
+          // unanswered counts as wrong
+          wrong.push({num: i+1, q: item.q, your: '(tidak menjawab)', correct: item.a[item.c]});
+        }
+      });
+
+      document.getElementById('result').innerText = `Nilai: ${score}/100`;
+
+      const wa = document.getElementById('wrongAnswers');
+      if(wrong.length === 0){
+        wa.style.display = 'block';
+        wa.innerHTML = '<h3>Semua jawaban benar — bagus!</h3>';
+      } else {
+        wa.style.display = 'block';
+        let html = '<h3>Jawaban yang salah:</h3><div class="small">(Menampilkan jawaban kamu dan jawaban benar)</div><ol class="wrong-list">';
+        wrong.forEach(w => {
+          const your = String(w.your).toString().replace(/</g,'&lt;').replace(/>/g,'&gt;');
+          const corr = String(w.correct).toString().replace(/</g,'&lt;').replace(/>/g,'&gt;');
+          html += `<li><strong>${w.num}.</strong> ${w.q}<br>Jawaban kamu: <em>${your}</em><br>Jawaban benar: <em>${corr}</em></li>`;
+        });
+        html += '</ol>';
+        wa.innerHTML = html;
+      }
+
+      // scroll to result
+      wa.scrollIntoView({behavior:'smooth'});
+    }
+
+    function resetQuiz(){
+      document.getElementById('quizForm').reset();
+      document.getElementById('result').innerText = '';
+      const wa = document.getElementById('wrongAnswers'); wa.style.display='none'; wa.innerHTML='';
+    }
+  </script>
+</body>
+</html>
